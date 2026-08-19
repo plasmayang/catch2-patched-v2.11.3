@@ -10760,7 +10760,13 @@ namespace Catch {
 
     // 32kb for the alternate stack seems to be sufficient. However, this value
     // is experimentally determined, so that's not guaranteed.
-    static constexpr std::size_t sigStackSize = 32768 >= MINSIGSTKSZ ? 32768 : MINSIGSTKSZ;
+    // PATCHED (glibc 2.34+ compat): MINSIGSTKSZ became sysconf(_SC_SIGSTKSZ)
+    // under _GNU_SOURCE (non-constexpr), so the prior
+    // `32768 >= MINSIGSTKSZ ? 32768 : MINSIGSTKSZ` no longer compiles.
+    // Catch2 upstream fixed this in v2.13.0; pinned v2.11.3 is patched
+    // in-tree to a literal constexpr (32768 > historical MINSIGSTKSZ=2048
+    // on Linux, so the altStackMem[] sizing is unaffected).
+    static constexpr std::size_t sigStackSize = 32768;
 
     static SignalDefs signalDefs[] = {
         { SIGINT,  "SIGINT - Terminal interrupt signal" },
