@@ -7878,7 +7878,11 @@ namespace Catch {
 
 #ifdef CATCH_PLATFORM_MAC
 
-    #define CATCH_TRAP() __asm__("int $3\n" : : ) /* NOLINT */
+    #if defined(__aarch64__)
+        #define CATCH_TRAP() __asm__(".inst 0xd4200000") /* NOLINT: brk #0 */
+    #else
+        #define CATCH_TRAP() __asm__("int $3\n" : : ) /* NOLINT */
+    #endif
 
 #elif defined(CATCH_PLATFORM_IPHONE)
 
